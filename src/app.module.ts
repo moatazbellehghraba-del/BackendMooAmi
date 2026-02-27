@@ -19,6 +19,7 @@ import { EmailModule } from './modules/email/email.module';
 
 import { VerificationCodeModule } from './modules/verification-code/verification-code.module';
 import { CloudinaryModule } from './modules/shared/cloudinary/cloudinary.module';
+import { ProfessionalAuthModule } from './modules/professional-auth/professional-auth.module';
 
 
 
@@ -57,7 +58,8 @@ import { CloudinaryModule } from './modules/shared/cloudinary/cloudinary.module'
     BookingsModule,
     EmailModule,
     CloudinaryModule,
-   VerificationCodeModule
+   VerificationCodeModule ,
+   ProfessionalAuthModule
   
   ],
   controllers: [],

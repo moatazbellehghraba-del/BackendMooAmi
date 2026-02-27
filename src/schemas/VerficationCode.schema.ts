@@ -9,12 +9,12 @@ export type VericationDocument = VerifcationCodesch & Document & {
 
 export class VerifcationCodesch {
     @Prop({required:true})
-    email:string
+    email!:string
     @Prop({ required: true })
-  code: string;
+  code!: string;
 
   @Prop({ required: true })
-  expiresAt: Date;
+  expiresAt!: Date;
 }
 
 export const VerficationCodeSchema=SchemaFactory.createForClass(VerifcationCodesch)

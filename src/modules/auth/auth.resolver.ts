@@ -11,7 +11,7 @@ import { CurrentUser } from './decorators/current-user.decorator';
 @ObjectType()
 export class RegisterResponse {
   @Field()
-  message: string;
+  message!: string;
 }
 
 @Resolver()

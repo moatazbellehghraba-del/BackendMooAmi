@@ -9,6 +9,12 @@ import { ServicesService } from '../services/services.service';
 import { Employee } from '../employees/entities/employee.types';
 import { EmployeesService } from '../employees/employees.service';
 import { EmployeeDetails } from '../employees/entities/employeeDetails.types';
+import { Roles } from '../professional-auth/decorators/roles.decorator';
+import { RoleType } from '../professional-auth/dto/role.enum';
+import { UseGuards } from '@nestjs/common';
+import { GqlProfessionalAuthGuard } from '../professional-auth/gql-auth.guard';
+import { RolesGuard } from '../professional-auth/gurds/roles.guard';
+import { CurrentPro } from '../professional-auth/decorators/current-employee.decorator';
 
 @Resolver(() => Salon)
 export class SalonsResolver {
@@ -18,7 +24,14 @@ export class SalonsResolver {
   createSalon(@Args('createSalonInput') createSalonInput: CreateSalonDto) {
     return this.salonsService.create(createSalonInput);
   }
-
+   // ✅ ############################################GET SAlon and his Servicess#####################################
+   @UseGuards(GqlProfessionalAuthGuard,RolesGuard)
+   @Roles(RoleType.ADMIN , RoleType.EMPLOYEE)
+  @Query(()=>Salon)
+  async getSalonandhisServices(@CurrentPro() employee :any){
+    return this.salonsService.getSalonWithServices(employee.salon);
+  }
+   // ✅ ############################################find All salons#####################################
   @Query(() => [Salon], { name: 'salons' })
   findAll() {
     return this.salonsService.findAll();
@@ -84,7 +97,8 @@ async findFilteredSalons(
     const salonDoc = await this.salonsService.findOne(salon._id.toString());
     return (salonDoc as any).isOpenNow();
   }
-  
+ 
+
  
 //   @ResolveField(() => [ServiceType], { name: 'services' })
 // async services(@Parent() salon: Salon) {
@@ -105,34 +119,34 @@ async findFilteredSalons(
   
 //   }));
 // }
-  @ResolveField(() => [ServiceType], { name: 'servicesDetails' })
-async servicesDetails(@Parent() salon: Salon): Promise<ServiceType[]> {
-  const services = await this.servicesService.findBySalonId(salon._id.toString());
+//   @ResolveField(() => [ServiceType], { name: 'servicesDetails' })
+// async servicesDetails(@Parent() salon: Salon): Promise<ServiceType[]> {
+//   const services = await this.servicesService.findBySalonId(salon._id.toString());
   
-  return services.map((service: any) => ({
-    _id: service._id.toString(),
-    salon_id: service.salon_id.toString(),
-    name: service.name,
-    description: service.description,
-    duration: service.duration,
-    price: service.price,
-    category: service.category,
-    employees: service.employees?.map((e: any) => e.toString()) || [],
-    homeService: service.homeService,
-    image: service.image,
-    createdAt: service.createdAt, // ✅ Add this
-    updatedAt: service.updatedAt  // ✅ Add this
-  }));
-}
-   @ResolveField(()=>[Employee], {name:'employeesDetails'}) 
-   async employeesDetails(@Parent() salon:Salon) : Promise<EmployeeDetails[]> {
-    const Employees = await this.EmployeeService.findEmployeeofsalon(salon._id.toString())
-    return Employees.map((Employee : any)=>({
-      _id: Employee._id.toString() , 
-      firstName :Employee.firstName ,
-      lastName : Employee.lastName , 
+//   return services.map((service: any) => ({
+//     _id: service._id.toString(),
+//     salon_id: service.salon_id.toString(),
+//     name: service.name,
+//     description: service.description,
+//     duration: service.duration,
+//     price: service.price,
+//     category: service.category,
+//     employees: service.employees?.map((e: any) => e.toString()) || [],
+//     homeService: service.homeService,
+//     image: service.image,
+//     createdAt: service.createdAt, // ✅ Add this
+//     updatedAt: service.updatedAt  // ✅ Add this
+//   }));
+// }
+  //  @ResolveField(()=>[Employee], {name:'employeesDetails'}) 
+  //  async employeesDetails(@Parent() salon:Salon) : Promise<EmployeeDetails[]> {
+  //   const Employees = await this.EmployeeService.findEmployeeofsalon(salon._id.toString())
+  //   return Employees.map((Employee : any)=>({
+  //     _id: Employee._id.toString() , 
+  //     firstName :Employee.firstName ,
+  //     lastName : Employee.lastName , 
       
-    }))
-   }
+  //   }))
+  //  }
 
 }

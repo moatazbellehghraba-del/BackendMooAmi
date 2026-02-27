@@ -5,38 +5,38 @@ import { IsNotEmpty, IsEmail, IsOptional, IsString, IsNumber, IsArray, ValidateN
 class LocationInput {
   @Field(() => Float)
   @IsNumber()
-  lat: number;
+  lat!: number;
 
   @Field(() => Float)
   @IsNumber()
-  long: number;
+  long!: number;
 }
 @InputType()
 export class CreateClientInput {
   @Field()
   @IsNotEmpty()
   @IsString()
-  firstName: string;
+  firstName!: string;
 
   @Field()
   @IsNotEmpty()
   @IsString()
-  lastName: string;
+  lastName!: string;
 
   @Field()
   @IsNotEmpty()
   @IsString()
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @Field()
   @IsNotEmpty()
   @IsEmail()
-  email: string;
+  email!: string;
 
    @Field()
   @IsNotEmpty()
   @IsString()
-  password: string;
+  password!: string;
  
   @Field({ nullable: true })
   @IsOptional()

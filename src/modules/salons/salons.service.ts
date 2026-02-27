@@ -6,32 +6,49 @@ import { Salon, SalonDocument } from 'src/schemas/Salon.schema';
 import { CreateSalonDto } from './dto/create-salon.dto';
 import { UpdateSalonDto } from './dto/update-salon.dto';
 import { FilteredSalonsResponse } from './entites/filtered-salons.response';
+import { EmployeesService } from '../employees/employees.service';
 
 @Injectable()
 export class SalonsService {
     constructor(
         @InjectModel(Salon.name) private SalonModel: Model<SalonDocument>,
+        private readonly employeeService: EmployeesService
     ){}
     //-----------------------------------------------------------------------------------------------------------------------------------------------------------
     //------------------------------------------------------------- Create Salon -------------------------------------------------------------------------
     //-----------------------------------------------------------------------------------------------------------------------------------------------------------
     async create(createSalon : CreateSalonDto):Promise<Salon>{
-        const {email , phoneNumber , password} =createSalon; 
+  const { email, phoneNumber, password, ownerName, businessName } = createSalon;
 
-        // Check if email or phone already exists ...........
-        const existing = await this.SalonModel.findOne({
-            $or: [{email} , {phoneNumber}] , 
-        })
-        if (existing) {
-            throw new BadRequestException("Email or phone number already exists") ; 
+    // 1️⃣ Check if email or phone already exists
+    const existing = await this.SalonModel.findOne({
+      $or: [{ email }, { phoneNumber }],
+    });
+    if (existing) {
+      throw new BadRequestException('Email or phone number already exists');
+    }
 
-        }
-        const hashedPassword = await bcrypt.hash(password,10)
-        const salon= new this.SalonModel({
-            ...createSalon ,
-            password : hashedPassword ,
-        })
-        return salon.save()
+    // 2️⃣ Hash the salon password
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    // 3️⃣ Create the salon
+    const salon = new this.SalonModel({
+      ...createSalon,
+      password: hashedPassword,
+    });
+    const savedSalon = await salon.save();
+
+    // 4️⃣ Create the Admin employee for this salon
+    await this.employeeService.createAdminForSalon(
+       savedSalon._id.toString(), // salonId
+  email,                     // email
+  password,                  // password
+  ownerName.split(' ')[0] || 'Owner', // firstName
+  ownerName.split(' ')[1] || ''       // lastName
+     );
+
+    // 5️⃣ Return the created salon
+    return savedSalon;
     }
     // -------------------------------------------------------------------------------------------------------------------------------
   // ------------------------------------------------------------------🔹 FIND ALL SALONS----------------------------------------------------------
@@ -331,5 +348,31 @@ async isSalonOpenNow(salonId: string): Promise<boolean> {
   
   return (salon as any).isOpenNow();
 }
+async findByEmailOrPhone(email: string, phoneNumber: string): Promise<Salon | null> {
+    return this.SalonModel.findOne({
+      $or: [{ email }, { phoneNumber }],
+    });
+  }
 
+  //----------------------------------------------------------------------------------------------- -----------------------------------------------
+  // ---------------------------------------------🔹 Helper function to link the service----------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------------------------------------------
+  async NewaddServiceToSalon(salonId:Types.ObjectId, serviceId:Types.ObjectId) {
+    return await this.SalonModel.findByIdAndUpdate(salonId ,
+       {$push:{services:serviceId}} ,// Add ID to the services array 
+       {new :true}
+      )
+  }
+  
+  //----------------------------------------------------------------------------------------------- -----------------------------------------------
+  // ---------------------------------------------🔹 Get Salon and his Services ----------------------------------------------------
+  // ----------------------------------------------------------------------------------------------------------------------------------------------
+  async getSalonWithServices(salonId:string){
+    const salon= await this.SalonModel.findById(salonId).populate('services').exec()
+    if (!salon){
+      throw new NotFoundException('salon not found ')
+    }
+    return salon
+  }
+ 
 }

@@ -101,7 +101,7 @@ async update(ClientId:string ,updateClientInput: UpdateClientInput): Promise<Cli
       if (user.profileImageId) {
         try {
           await this.cloudinaryService.deleteImage(user.profileImageId);
-        } catch (error) {
+        } catch (error:any) {
           console.warn('Could not delete old image:', error.message);
         }
       }
@@ -122,7 +122,7 @@ async update(ClientId:string ,updateClientInput: UpdateClientInput): Promise<Cli
       );
 
       return {success:true , message:"image updated"}
-    } catch (error) {
+    } catch (error:any) {
       throw new Error(`Failed to update profile image: ${error.message}`);
     }
   }
@@ -155,7 +155,7 @@ async update(ClientId:string ,updateClientInput: UpdateClientInput): Promise<Cli
           success:true , message:"Profile image deleted successfully"
          }
       
-    }catch(error) {
+    }catch(error:any) {
       throw new Error(`Failed to delete profile image: ${error.message}`)
     }
   }

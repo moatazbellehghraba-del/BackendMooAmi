@@ -16,19 +16,21 @@ interface OpeningHoursDay {
   isClosed?: boolean;
 }
 
-export type SalonDocument = Salon & Document;
+export type SalonDocument = Salon & Document & {
+    _id: Types.ObjectId;
+}
 
 @Schema({ timestamps: true })
 export class Salon {
   // 🔹 Basic Info
   @Prop({ required: true })
-  businessName: string;
+  businessName!: string;
 
   @Prop({ required: true })
-  ownerName: string;
+  ownerName!: string;
 
   @Prop({ required: true, unique: true, index: true })
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @Prop({ 
     required: true, 
@@ -36,10 +38,10 @@ export class Salon {
     index: true,
     match: [/^\S+@\S+\.\S+$/, 'Please use a valid email address']
   })
-  email: string;
+  email!: string;
 
   @Prop({ required: true, minlength: 8, select: false })
-  password: string;
+  password!: string;
 
   // 🔹 Address & Location
   @Prop()
@@ -78,7 +80,7 @@ export class Salon {
   @Prop({ default: 0 })
   rating?: number;
     @Prop({ default: 0 })
-  reviewCount: number;
+  reviewCount!: number;
 
 @Prop({
   type: [
@@ -90,7 +92,7 @@ export class Salon {
   ],
   default: [],
 })
-ratingDistribution: { stars: number; count: number }[];
+ratingDistribution!: { stars: number; count: number }[];
  // Stores counts: {1: 5, 2: 3, 3: 8, 4: 12, 5: 25}
 
   @Prop({ type: [{ type: Types.ObjectId, ref: 'Review' }], default: [] })
@@ -172,7 +174,7 @@ ratingDistribution: { stars: number; count: number }[];
 
   // 🔹 Subscription & Payment
   @Prop({ type: String, enum: ['FREE', 'MONTHLY', 'YEARLY'], default: 'FREE' })
-  subscriptionType: 'FREE' | 'MONTHLY' | 'YEARLY';
+  subscriptionType!: 'FREE' | 'MONTHLY' | 'YEARLY';
 
   @Prop()
   subscriptionStartDate?: Date;
@@ -215,7 +217,7 @@ ratingDistribution: { stars: number; count: number }[];
   verified?: boolean;
 
   @Prop({ type: String, enum: ['ACTIVE', 'SUSPENDED', 'CLOSED'], default: 'ACTIVE' })
-  status: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
+  status!: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
 
   @Prop({ default: true })
   isActiveAccount?: boolean;

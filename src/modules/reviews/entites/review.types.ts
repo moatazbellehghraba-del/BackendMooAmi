@@ -1,35 +1,32 @@
 // src/graphql-types/review.type.ts
 import { Field, ObjectType, ID, Float } from '@nestjs/graphql';
-@ObjectType()
-export class ClientName {
-  @Field()
-  firstName: string;
+import { ClientEntity } from 'src/modules/clients/entities/Client.model';
+import { Employee } from 'src/modules/employees/entities/employee.types';
+import { Salon } from 'src/modules/salons/entites/Salon.model';
 
-  @Field()
-  lastName: string;
-}
 
 @ObjectType()
 export class ReviewType {
   @Field(() => ID)
-  _id: string;
+  id!: string;
 
     // We want client info here
-  @Field(() => ClientName) // A new type with only firstName & lastName
-  client: ClientName;
+  @Field(() => ClientEntity) // A new type with only firstName & lastName
+  client!: ClientEntity;
 
-  @Field(() => String)
-  salon: string;
-
+  @Field(() => Salon , {nullable:true})
+  salon!: Salon;
+  @Field(() => Employee, { nullable: true })
+  employee?: Employee;
   @Field(() => Float)
-  rating: number;
+  rating!: number;
 
   @Field({ nullable: true })
   comment?: string;
 
   @Field(() => Date)
-  createdAt: Date;
+  createdAt!: Date;
 
   @Field(() => Date)
-  updatedAt: Date;
+  updatedAt!: Date;
 }
