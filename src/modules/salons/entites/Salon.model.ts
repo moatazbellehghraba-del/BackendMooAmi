@@ -5,48 +5,48 @@ import { ServiceType } from 'src/modules/services/entities/services.types';
 @ObjectType()
 export class SalonLocation {
   @Field(() => Float)
-  lat: number;
+  lat!: number;
 
   @Field(() => Float)
-  long: number;
+  long!: number;
 }
 
 @ObjectType()
 export class PaymentHistory {
   @Field(() => Float)
-  amount: number;
+  amount!: number;
 
   @Field(() => Date)
-  date: Date;
+  date!: Date;
 
   @Field()
-  method: string;
+  method!: string;
 
   @Field()
-  status: string;
+  status!: string;
 }
 @ObjectType()
 export class RatingItem {
   @Field(() => Int)
-  stars: number;
+  stars!: number;
 
   @Field(() => Int)
-  count: number;
+  count!: number;
 }
 
 @ObjectType()
 export class TimeSlot {
   @Field(() => String)
-  open: string;
+  open!: string;
 
   @Field(() => String)
-  close: string;
+  close!: string;
 }
 
 @ObjectType()
 export class OpeningHours {
   @Field(() => String)
-  day: string;
+  day!: string;
 
   @Field(() => [TimeSlot], { nullable: true })
   slots?: TimeSlot[];
@@ -58,20 +58,20 @@ export class OpeningHours {
 @ObjectType()
 export class Salon {
   @Field(() => ID)
-  _id: string;
+  _id!: string;
 
   // 🔹 Basic Info
   @Field()
-  businessName: string;
+  businessName!: string;
 
   @Field()
-  ownerName: string;
+  ownerName!: string;
 
   @Field()
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @Field()
-  email: string;
+  email!: string;
 
   @Field({ nullable: true })
   password?: string;
@@ -93,8 +93,8 @@ export class Salon {
   country?: string;
 
   // 🔹 Services & Employees
-   @Field(() => [String])
-  services: string[];
+  @Field(() => [ServiceType], { nullable: true })
+  services!: string[];
   @Field(() => [ServiceType], { nullable: true })
   servicesDetails?: ServiceType[];
 
@@ -109,7 +109,7 @@ export class Salon {
   @Field(() => Float, { nullable: true, defaultValue: 0 })
   rating?: number;
   @Field(() => Int, { defaultValue: 0 })
-  reviewCount: number;
+  reviewCount!: number;
 
  @Field(() => [RatingItem], { nullable: true })
 ratingDistribution?: RatingItem[];
@@ -157,21 +157,21 @@ ratingDistribution?: RatingItem[];
   openingHours?: OpeningHours[];
     // 🔹 Add this new field
   @Field(() => Boolean , { nullable: true })
-  isOpenNow: boolean;
+  isOpenNow!: boolean;
 
   @Field(() => [String], { nullable: true })
   closingDays?: string[];
     @Field(() => String ,{ nullable: true })
-  salonType: 'MALE' | 'FEMALE' | 'EVERYONE';
+  salonType!: 'MALE' | 'FEMALE' | 'EVERYONE';
 
   @Field(() => String ,{ nullable: true })
-  priceRange: 'BUDGET' | 'MODERATE' | 'PREMIUM' | 'LUXURY';
+  priceRange!: 'BUDGET' | 'MODERATE' | 'PREMIUM' | 'LUXURY';
 
   @Field(() => Float ,{ nullable: true })
-  averagePrice: number;
+  averagePrice!: number;
   // 🔹 Subscription & Payment
   @Field(() => String )
-  subscriptionType: 'FREE' | 'MONTHLY' | 'YEARLY';
+  subscriptionType!: 'FREE' | 'MONTHLY' | 'YEARLY';
 
   @Field({ nullable: true })
   subscriptionStartDate?: Date;
@@ -203,7 +203,7 @@ ratingDistribution?: RatingItem[];
   verified?: boolean;
 
   @Field(() => String)
-  status: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
+  status!: 'ACTIVE' | 'SUSPENDED' | 'CLOSED';
 
   @Field({ nullable: true, defaultValue: true })
   isActiveAccount?: boolean;
@@ -222,8 +222,8 @@ ratingDistribution?: RatingItem[];
   identityDocumentUrl?: string;
 
   @Field(() => Date)
-  createdAt: Date;
+  createdAt!: Date;
 
   @Field(() => Date)
-  updatedAt: Date;
+  updatedAt!: Date;
 }

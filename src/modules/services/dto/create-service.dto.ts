@@ -1,48 +1,49 @@
-import { InputType, Field, ID, Float, Int } from '@nestjs/graphql';
-import { IsNotEmpty, IsOptional, IsString, IsNumber, Min, IsArray, IsMongoId } from 'class-validator';
+import { InputType, Field, Float, Int } from '@nestjs/graphql';
+import { IsNotEmpty, IsOptional, IsString, IsNumber, Min, IsEnum, IsBoolean, IsArray, IsMongoId } from 'class-validator';
+import { ServiceCategory } from './ServiceCategory';
 
 @InputType()
-export class CreateServiceDto {
-  @Field(() => String)
-  @IsNotEmpty()
-  salon_id: string;
+export class CreateServiceInput {
+
+  
 
   @Field()
   @IsString()
   @IsNotEmpty()
-  name: string;
+  name!: string;
 
   @Field({ nullable: true })
-  @IsString()
   @IsOptional()
+  @IsString()
   description?: string;
 
   @Field(() => Int)
   @IsNumber()
   @Min(1)
-  duration: number; // in minutes
+  duration!: number; // minutes
 
   @Field(() => Float)
   @IsNumber()
   @Min(0)
-  price: number;
+  price!: number;
 
-  @Field()
-  @IsString()
-  @IsNotEmpty()
-  category: string;
+  @Field(() => ServiceCategory)
+  @IsEnum(ServiceCategory)
+  category!: ServiceCategory;
 
   @Field(() => [String], { nullable: true })
-  @IsArray()
- 
   @IsOptional()
+  @IsArray()
+  @IsMongoId({ each: true })
   employees?: string[];
-  @Field({ nullable: true })
-@IsString()
-@IsOptional()
-image?: string; // URL of the picture
-@Field({ nullable: true, defaultValue: false })
-@IsOptional()
-homeService?: boolean;
 
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  homeService?: boolean;
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  image?: string;
 }

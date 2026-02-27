@@ -10,16 +10,16 @@ export type ClientDocument = Client & Document& {
 @Schema({ timestamps: true })
 export class Client {
   @Prop({ required: true })
-  firstName: string;
+  firstName!: string;
   
   @Prop({ required: true })
-  lastName: string;
+  lastName!: string;
      
   @Prop({ required: true, unique: true, index: true })
-  phoneNumber: string;
+  phoneNumber!: string;
 
   @Prop({ required: true, unique: true, index: true })
-  email: string;
+  email!: string;
  @Prop({
   type: String,
   required: false,
@@ -27,7 +27,7 @@ export class Client {
 })
 pendingEmail?: string | null;
  @Prop({ required: true })  // 🆕 Add password field
-  password: string;
+  password!: string;
   @Prop()
   gender?: string;
 
@@ -42,7 +42,7 @@ pendingEmail?: string | null;
   @Prop()
   profilePhoto?: string;
    @Prop() // Will store Cloudinary public_id
-  profileImageId: string;
+  profileImageId!: string;
   @Prop({
     type: {
       lat: { type: Number },
@@ -56,9 +56,9 @@ pendingEmail?: string | null;
     long: number;
   };
   @Prop({type:String , default:null})
-  region:String ; 
+  region!:String ; 
   @Prop({type:String , default:null})
-  country:String ;
+  country!:String ;
    // store hashed refresh tokens (could be array for multi-device)
   @Prop({ type: String, default: null })
   currentHashedRefreshToken?: string | null;
@@ -66,9 +66,9 @@ pendingEmail?: string | null;
   loyaltyPoints?: number;
     // 🟢 New field
   @Prop({ type: [String], default: [] })
-  favorites: string[];
+  favorites!: string[];
   @Prop({type:Boolean , default:false})
-  isVerified:Boolean;
+  isVerified!:Boolean;
  
 }
 

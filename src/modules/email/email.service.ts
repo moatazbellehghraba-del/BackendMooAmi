@@ -72,4 +72,30 @@ export class EmailService {
       throw err;
     }
   }
+  async sendEmployeeInvitation(toEmail: string, tempPassword: string): Promise<void> {
+  try {
+    const sendSmtpEmail = {
+      to: [{ email: toEmail }],
+      sender: { email: this.fromEmail, name: this.senderName },
+      subject: 'Welcome to Saha - Employee Account Invitation',
+      htmlContent: `<html>
+        <body style="font-family: Arial, sans-serif; color: #222;">
+          <h2>Welcome to Saha!</h2>
+          <p>You have been added as an employee to your salon account.</p>
+          <p>Use the temporary password below to login for the first time:</p>
+          <p><strong style="font-size: 20px">${tempPassword}</strong></p>
+          <p>After logging in, you will be asked to set your own password and complete your profile.</p>
+          <p>If you didn’t expect this email, please contact your salon owner.</p>
+        </body>
+      </html>`,
+    };
+
+    await this.client.sendTransacEmail(sendSmtpEmail);
+    this.logger.debug(`Sent employee invitation to ${toEmail}`);
+  } catch (err) {
+    this.logger.error('sendEmployeeInvitation error', err);
+    throw err;
+  }
+}
+
 }

@@ -1,42 +1,36 @@
-import { ObjectType, Field, ID, Float } from '@nestjs/graphql';
+import { ObjectType, Field, ID, Float, Int } from '@nestjs/graphql';
 import { Review } from 'src/modules/clients/entities/Client.model';
 import { ServiceType } from 'src/modules/services/entities/services.types';
-
 
 @ObjectType()
 export class WorkingHour {
   @Field()
-  day: string;
+  day!: string;
 
   @Field()
-  startTime: string;
+  startTime!: string;
 
   @Field()
-  endTime: string;
+  endTime!: string;
 }
 
 @ObjectType()
 export class Employee {
   // 🔹 Basic Info
   @Field(() => ID)
-  _id: string;
+  _id!: string;
 
   @Field()
-  firstName: string;
+  firstName!: string;
 
   @Field()
-  lastName: string;
+  lastName!: string;
 
   @Field()
-  phoneNumber: string;
-    @Field()
-  mustChangePassword: boolean;
+  email!: string;
 
   @Field({ nullable: true })
-  temporaryPassword?: string;
-
-  @Field()
-  email: string;
+  phoneNumber?: string;
 
   @Field({ nullable: true })
   profileImage?: string;
@@ -44,13 +38,32 @@ export class Employee {
   @Field({ nullable: true })
   bio?: string;
 
+  @Field()
+  mustChangePassword!: boolean;
+
+  @Field({ nullable: true })
+  temporaryPassword?: string;
+
+  @Field(() => Boolean)
+  isFirstLogin!: boolean;
+
+  // 🔹 Role & Permissions
+  @Field()
+  role!: 'ADMIN' | 'EMPLOYEE';
+
+  @Field(() => [String], { nullable: true })
+  permissions?: string[];
+
   // 🔹 Salon Relation
   @Field(() => ID)
-  salon: string;
+  salon!: string;
 
-  // 🔹 Relations
+  // 🔹 Services & Bookings
   @Field(() => [ID], { nullable: true })
   assignedServices?: string[];
+
+  @Field(() => [ServiceType], { nullable: true })
+  assignedServicesDetails?: ServiceType[];
 
   @Field(() => [ID], { nullable: true })
   bookings?: string[];
@@ -68,6 +81,9 @@ export class Employee {
   // 🔹 Reviews & Ratings
   @Field(() => [ID], { nullable: true })
   reviews?: string[];
+
+  @Field(() => [Review], { nullable: true })
+  reviewDetails?: Review[];
 
   @Field(() => Float, { nullable: true })
   rating?: number;
@@ -104,16 +120,16 @@ export class Employee {
   // 🔹 Communication
   @Field(() => [String], { nullable: true })
   notifications?: string[];
+  // Hethou detals teb3in el booking 
+  @Field(() => Int, { defaultValue: 15 })
+  bufferTime?: number;
 
-  // 🔹 Populated Fields (for your idea)
-//   @Field(() => [], { nullable: true })
-//   bookingsDetails?: Booking[];
+  @Field(() => Int, { defaultValue: 30 })
+  maxAdvanceBooking?: number;
 
-  @Field(() => [ServiceType], { nullable: true })
-  assignedServicesDetails?: ServiceType[];
+  @Field(() => Int, { defaultValue: 480 })
+  maxBookingDuration?: number;
 
-  @Field(() => [Review], { nullable: true })
-  reviewDetails?: Review[];
-   @Field(() => Boolean)
-  isFirstLogin: boolean;
+  @Field(() => Int, { defaultValue: 1 })
+  capacity?: number;
 }

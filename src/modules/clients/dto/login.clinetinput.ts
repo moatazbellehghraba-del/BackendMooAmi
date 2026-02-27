@@ -6,9 +6,9 @@ export class LoginClientInput {
   @Field()
   @IsEmail()
   @IsNotEmpty()
-  email: string;
+  email!: string;
 
   @Field()
   @IsNotEmpty()
-  password: string;
+  password!: string;
 }

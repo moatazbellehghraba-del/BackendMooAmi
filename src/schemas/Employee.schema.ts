@@ -1,49 +1,53 @@
 import { Prop, Schema, SchemaFactory } from "@nestjs/mongoose";
 import { Document, Types } from "mongoose";
-import { Theservice } from "./Theservice.schema";
-import { Review } from "./Review.schema";
-import { Booking } from "./Booking.schema";
-
 
 export type EmployeeDocument = Employee & Document & {
-    _id: Types.ObjectId; // Explicitly define _id type
-}
+  _id: Types.ObjectId;
+};
 
 @Schema({ timestamps: true })
 export class Employee {
-  // 🔹 Basic Info
+  // 🔹 Identity / Account
   @Prop({ required: true })
-  firstName: string;
+  firstName!: string;
 
   @Prop({ required: true })
-  lastName: string;
+  lastName!: string;
 
   @Prop({ required: true, unique: true })
-  phoneNumber: string;
-
-  @Prop({
-    required: true,
-    unique: true,
-    match: [/^\S+@\S+\.\S+$/, "Please use a valid email address"],
-  })
-  email: string;
+  email!: string;
 
   @Prop({ required: true, minlength: 8, select: false })
-  password: string;
+  password!: string;
+
+  @Prop()
+  phoneNumber?: string;
 
   @Prop()
   profileImage?: string;
-  @Prop({default:false}) 
-  mustChangePassword?:boolean ; 
-  @Prop()
-  temporaryPassword?:string
 
   @Prop()
   bio?: string;
 
-  // 🔹 Salon Relation
+  @Prop({ default: true })
+  isFirstLogin!: boolean;
+
+  @Prop({ default: false })
+  mustChangePassword?: boolean;
+
+  @Prop()
+  temporaryPassword?: string;
+
+  // 🔹 Role & Permissions
+  @Prop({ required: true, enum: ["ADMIN", "EMPLOYEE"] })
+  role!: "ADMIN" | "EMPLOYEE";
+
+  @Prop({ type: [String], default: [] })
+  permissions?: string[];
+
+  // 🔹 Salon Association
   @Prop({ type: Types.ObjectId, ref: "Salon", required: true })
-  salon: Types.ObjectId;
+  salon!: Types.ObjectId;
 
   // 🔹 Services & Bookings
   @Prop({ type: [Types.ObjectId], ref: "Theservice", default: [] })
@@ -76,7 +80,7 @@ export class Employee {
   daysOff?: string[];
 
   // 🔹 Reviews & Ratings
-  @Prop({ type: [{ type: Types.ObjectId, ref: "Review" }], default: [] })
+  @Prop({ type: [Types.ObjectId], ref: "Review", default: [] })
   reviews?: Types.ObjectId[];
 
   @Prop({ default: 0 })
@@ -85,7 +89,7 @@ export class Employee {
   @Prop({ default: 0 })
   reviewCount?: number;
 
-  // 🔹 Financial
+  // 🔹 Financial (optional for now)
   @Prop({ default: 0 })
   salary?: number;
 
@@ -95,15 +99,9 @@ export class Employee {
   @Prop({ default: 0 })
   totalEarnings?: number;
 
-  // 🔹 Account Info
-  @Prop({ default: false })
-  verified?: boolean;
-
-  @Prop({
-    default: "ACTIVE",
-    enum: ["ACTIVE", "SUSPENDED", "RESIGNED"],
-  })
-  status?: "ACTIVE" | "SUSPENDED" | "RESIGNED";
+  // 🔹 Account Status
+  @Prop({ default: "PENDING", enum: ["PENDING", "ACTIVE", "SUSPENDED", "RESIGNED"] })
+status?: "PENDING" | "ACTIVE" | "SUSPENDED" | "RESIGNED";
 
   @Prop({ default: true })
   isActive?: boolean;
@@ -113,13 +111,27 @@ export class Employee {
 
   @Prop()
   lastLogin?: Date;
-
-  // 🔹 Communication
+    // store hashed refresh tokens (could be array for multi-device)
+    @Prop({ type: String, default: null })
+    currentHashedRefreshToken?: string | null
+  // 🔹 Communication / Notifications
   @Prop({ type: [String], default: [] })
   notifications?: string[];
-  @Prop({ type: Boolean, default: true })
-isFirstLogin: boolean;
+    @Prop({type:Boolean , default:false})
+    isVerified!:Boolean;
+    /// My last updated of somthings help in the booking
+    @Prop({ type: Number, default: 10 })
+  bufferTime!: number;  // it the time that Employee take between bookings Okay 
 
+  @Prop({ type: Number, default: 30 })
+  maxAdvanceBooking!: number;        // Prevent client  form booking TOO far in the future
+
+  @Prop({ type: Number, default: 480 })
+  maxBookingDuration!: number;    // Prevent Client bookin a long time of a booking long periode of time yaamel booking ikoun of 4 hours  ..
+
+  @Prop({ type: Number, default: 1 })
+  capacity!: number;           // capacity hoia 9adech El employee
+  //Some employees CAN handle multiple clients simultaneously
 }
 
 export const EmployeeSchema = SchemaFactory.createForClass(Employee);

@@ -3,11 +3,11 @@ import { Field, ObjectType } from "@nestjs/graphql";
 @ObjectType()
 export class EmployeeDetails {
   @Field()
-  _id: string;
+  _id!: string;
 
   @Field()
-  firstName: string;
+  firstName!: string;
 
   @Field()
-  lastName: string;
+  lastName!: string;
 }

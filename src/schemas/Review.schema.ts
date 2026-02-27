@@ -9,15 +9,16 @@ export class Review {
 
 
   @Prop({ type: Types.ObjectId, ref: 'Client', required: true })
-  client: Types.ObjectId;
+  client!: Types.ObjectId;
 
 
   @Prop({ type: Types.ObjectId, ref: 'Salon', required: true })
-  salon: Types.ObjectId;
-
+  salon?: Types.ObjectId;
+   @Prop({ type: Types.ObjectId, ref: 'Employee' })
+  employee?: Types.ObjectId;
 
   @Prop({ required: true, min: 1, max: 5 })
-  rating: number;
+  rating!: number;
 
   
   @Prop()

@@ -11,8 +11,9 @@ import { Employee, EmployeeSchema } from 'src/schemas/Employee.schema';
 import { ServicesModule } from '../services/services.module';
 import { EmployeesModule } from '../employees/employees.module';
 
+
 @Module({
-  imports:[MongooseModule.forFeature([{name:Salon.name , schema: SalonSchema} ,{name:Employee.name , schema : EmployeeSchema},{name:Theservice.name , schema:TheserviceSchema} , {name:Review.name , schema: ReviewSchema}]) , ServicesModule , forwardRef(()=>EmployeesModule)] , 
+  imports:[MongooseModule.forFeature([{name:Salon.name , schema: SalonSchema} ,{name:Employee.name , schema : EmployeeSchema},{name:Theservice.name , schema:TheserviceSchema} , {name:Review.name , schema: ReviewSchema}]) , forwardRef(()=>ServicesModule) , forwardRef(()=>EmployeesModule)] , 
   providers: [ SalonsService,SalonsResolver],
   exports : [SalonsService]
 })

@@ -1,84 +1,72 @@
-import { InputType, Field, ID, Float } from '@nestjs/graphql';
+import { InputType, Field } from '@nestjs/graphql';
+import { IsEmail, IsNotEmpty, IsOptional, IsEnum, MinLength, IsMongoId, IsArray } from 'class-validator';
 
 @InputType()
-export class WorkingHourInput {
+export class CreateEmployeeDto {
+  // 🔹 Identity
   @Field()
-  day: string;
+  @IsNotEmpty()
+  firstName!: string;
 
   @Field()
-  startTime: string;
+  @IsNotEmpty()
+  lastName!: string;
 
   @Field()
-  endTime: string;
-}
-
-@InputType()
-export class CreateEmployeeInput {
-  // 🔹 Basic Info
-  @Field()
-  firstName: string;
+  @IsEmail()
+  email!: string;
 
   @Field()
-  lastName: string;
-
-  @Field()
-  phoneNumber: string;
-
-  @Field()
-  email: string;
-
-  @Field()
-  password: string;
-   @Field(() => Boolean, { defaultValue: false })
-  mustChangePassword?: boolean;
+  @IsNotEmpty()
+  @MinLength(8)
+  password!: string;
 
   @Field({ nullable: true })
-  temporaryPassword?: string;
+  @IsOptional()
+  phoneNumber?: string;
 
   @Field({ nullable: true })
+  @IsOptional()
   profileImage?: string;
 
   @Field({ nullable: true })
+  @IsOptional()
   bio?: string;
 
-  // 🔹 Salon Relation
-  @Field(() => ID)
-  salon: string;
+  // 🔹 Role
+  @Field()
+  @IsEnum(["ADMIN", "EMPLOYEE"])
+  role!: "ADMIN" | "EMPLOYEE";
 
-  // 🔹 Optional Relations
-  @Field(() => [ID], { nullable: true })
-  assignedServices?: string[];
+  @Field(() => [String], { nullable: true })
+  @IsOptional()
+  @IsArray()
+  permissions?: string[];
 
-  // 🔹 Availability
-  @Field({ nullable: true })
-  availabilityStatus?: 'Available' | 'Busy' | 'Off';
+  // 🔹 Salon association
+  @Field()
+  @IsMongoId()
+  salon!: string;
 
+  // 🔹 Optional schedule
   @Field(() => [WorkingHourInput], { nullable: true })
+  @IsOptional()
   workingHours?: WorkingHourInput[];
 
   @Field(() => [String], { nullable: true })
+  @IsOptional()
   daysOff?: string[];
+}
 
-  // 🔹 Financial
-  @Field(() => Float, { nullable: true })
-  salary?: number;
+// Nested Input for working hours
+@InputType()
+export class WorkingHourInput {
+  @Field()
+  day!: string;
 
-  @Field(() => Float, { nullable: true })
-  commissionRate?: number;
+  @Field()
+  startTime!: string;
 
-  // 🔹 Account Info
-  @Field({ nullable: true })
-  verified?: boolean;
-
-  @Field({ nullable: true })
-  status?: 'ACTIVE' | 'SUSPENDED' | 'RESIGNED';
-
-  @Field({ nullable: true })
-  isActive?: boolean;
-
-  // 🔹 Communication
-  @Field(() => [String], { nullable: true })
-  notifications?: string[];
-   @Field(() => Boolean, { defaultValue: true })
-  isFirstLogin?: boolean;
+  @Field()
+  endTime!: string;
 }

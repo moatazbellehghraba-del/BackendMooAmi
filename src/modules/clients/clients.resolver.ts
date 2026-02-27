@@ -16,9 +16,9 @@ export interface JwtUser {
 @ObjectType()
 export class UpdateEmailResponse {
   @Field()
-  success: boolean;
+  success!: boolean;
   @Field()
-  message: string;
+  message!: string;
 }
 @Resolver(()=>ClientEntity)
 export class ClientsResolver {
@@ -98,7 +98,7 @@ export class ClientsResolver {
 
       return this.clientService.updateProfileImage(userId, uploadFile);
       
-       }catch(error){
+       }catch(error:any){
         throw new Error(`Upload failed: ${error.message}`)
        }
   }
@@ -108,7 +108,7 @@ export class ClientsResolver {
   async deleteProfileImage(@Args('userId') userId: string){
     try{
       return await this.clientService.deleteProfileImage(userId)
-    }catch(error) {
+    }catch(error:any) {
       throw new Error(`Failed to delete profile image: ${error.message}`)
     }
   }
